@@ -101,10 +101,10 @@ def fig1_initial_access_and_velocity():
 
     # Panel B: Velocity Gap (Log Scale in Minutes)
     stages = [
-        "Fastest eCrime Breakout\n(CrowdStrike 2026)",
-        "Avg. eCrime Breakout\n(CrowdStrike 2026)",
-        "CISA BOD 26-04 SLA\n(Critical Edge Flaw)",
-        "Median Enterprise KEV\nPatch Time (DBIR 2026)",
+        "Fastest eCrime Breakout\n(CrowdStrike, 2026)",
+        "Avg. eCrime Breakout\n(CrowdStrike, 2026)",
+        "CISA BOD 26-04 Tier 1/2\n(High-Risk 3-Day SLA)",
+        "Median Enterprise KEV\nPatch Time (DBIR, 2026)",
     ]
     minutes = [0.45, 29, 4320, 61920]
     human_labels = ["27 sec", "29 min", "3 days (4,320 min)", "43 days (61,920 min)"]
@@ -141,7 +141,7 @@ def fig1_initial_access_and_velocity():
     )
     fig.text(
         0.5, 0.015,
-        "Sources: Verizon 2025 & 2026 Data Breach Investigations Reports (DBIR); CrowdStrike 2026 Global Threat Report; CISA BOD 26-04.",
+        "Sources: Verizon (2025, 2026) DBIR; CrowdStrike (2026) Global Threat Report; CISA (2026b) BOD 26-04.",
         ha="center", fontsize=8.5, color=MUTED, style="italic"
     )
     plt.tight_layout(rect=[0.0, 0.04, 1.0, 0.93])
@@ -193,20 +193,20 @@ def fig2_breach_economics():
 
     # Panel B: Critical Threat & Control Gap Indicators (%)
     indicators = [
-        "Malware-Free Detections\n(CrowdStrike 2026)",
-        "Orgs Lacking Visibility >50%\nVendor Ecosystem (SecurityScorecard)",
-        "Orgs Experiencing Supply Chain\nIncident (Docker / Omdia)",
-        "Ransomware Victims Refusing\nto Pay (Sophos 70–80%)",
-        "Compromised Corporate Accounts\nWith MFA Enabled (Obsidian)",
-        "Ransomware Attacks Resulting\nin Encryption (Sophos)",
+        "Malware-Free Detections\n(CrowdStrike, 2026)",
+        "Orgs Lacking Visibility >50%\nVendor Ecosystem (SecurityScorecard, 2026)",
+        "Phishing Share of Social Eng.\nIncidents (ENISA, 2025)",
+        "Orgs Experiencing Supply Chain\nIncident (Docker & Omdia, 2026)",
+        "Ransomware Victims Refusing\nto Pay (Sophos, 2026: 70–80%)",
+        "Compromised Corporate Accounts\nWith MFA Enabled (Obsidian, 2025)",
     ]
-    pcts = [82, 78, 77, 75, 60, 56]
-    cols_b = [CRIMSON, ORANGE, AMBER, TEAL, PURPLE, BLUE]
+    pcts = [82, 78, 78, 77, 75, 60]
+    cols_b = [CRIMSON, ORANGE, PURPLE, AMBER, TEAL, BLUE]
 
     y = np.arange(len(indicators))[::-1]
     bars2 = ax2.barh(y, pcts, height=0.56, color=cols_b, edgecolor=NAVY, linewidth=0.6)
     ax2.set_yticks(y)
-    ax2.set_yticklabels(indicators, fontsize=8.9, fontweight="bold", color=DARK_SLATE)
+    ax2.set_yticklabels(indicators, fontsize=8.6, fontweight="bold", color=DARK_SLATE)
     ax2.set_xlim(0, 102)
     ax2.set_xlabel("Reported Prevalence / Rate (%)", fontsize=9.5, color=SLATE)
     ax2.set_title("B. Enterprise Exposure & Evasion Benchmarks", fontsize=11.5, fontweight="bold", color=NAVY, loc="left", pad=12)
@@ -214,7 +214,7 @@ def fig2_breach_economics():
     ax2.set_axisbelow(True)
 
     for idx, (b, p) in enumerate(zip(bars2, pcts)):
-        txt = "70–80%" if idx == 3 else f"{p}%"
+        txt = "70–80%" if idx == 4 else ("~78%" if idx == 2 else f"{p}%")
         ax2.text(b.get_width() + 1.5, b.get_y() + b.get_height() / 2,
                  txt, va="center", ha="left", fontsize=9.2, fontweight="bold", color=NAVY)
     style_axes(ax2)
@@ -225,8 +225,8 @@ def fig2_breach_economics():
     )
     fig.text(
         0.5, 0.015,
-        "Sources: IBM/Ponemon Cost of a Data Breach (2025–2026); CrowdStrike 2026; Sophos State of Ransomware; Docker/Omdia; SecurityScorecard; Obsidian.",
-        ha="center", fontsize=8.5, color=MUTED, style="italic"
+        "Sources: IBM Security & Ponemon (2025, 2026); CrowdStrike (2026); ENISA (2025); Docker & Omdia (2026); SecurityScorecard (2026); Sophos (2026); Obsidian (2025).",
+        ha="center", fontsize=8.3, color=MUTED, style="italic"
     )
     plt.tight_layout(rect=[0.0, 0.04, 1.0, 0.93])
     fig.savefig(OUT_DIR / "fig2_breach_economics.png", dpi=300)
@@ -258,22 +258,23 @@ def fig3_threat_risk_matrix():
             ax1.text(i_val + 0.38, l_val - 0.38, str(l_val * i_val),
                      fontsize=7.8, color="#64748B", ha="right", va="bottom", alpha=0.85)
 
-    # Threat coordinates (Impact, Likelihood) with slight offsets so no badges overlap cell scores
+    # Threat coordinates (Impact, Likelihood) across 8 profiles (T1-T8), neatly offset so zero badges overlap cell scores
     threats = [
-        ("T1", "Ransomware (RaaS) & Multi-Extortion", 5, 5, 25, 3, 2, 6, (5.0, 5.06)),
-        ("T2", "Zero-Day & Edge Device Exploitation", 4, 5, 20, 3, 2, 6, (4.0, 5.06)),
-        ("T3", "Cloud Identity, Session & NHI Abuse", 5, 4, 20, 3, 2, 6, (5.0, 4.06)),
-        ("T4", "AI-Powered Attacks & LLM Threats", 4, 4, 16, 2, 3, 6, (3.77, 4.20)),
-        ("T5", "Software Supply Chain & CI/CD Poisoning", 4, 4, 16, 3, 2, 6, (4.16, 3.94)),
-        ("T6", "Nation-State APT & OT/ICS Disruption", 5, 3, 15, 3, 2, 6, (5.0, 3.06)),
-        ("T7", "Post-Quantum HNDL Cryptographic Risk", 4, 3, 12, 3, 1, 3, (4.0, 3.06)),
+        ("T1", "Ransomware (RaaS) & Multi-Extortion", 5, 5, 25, 3, 2, 6, (5.0, 5.08)),
+        ("T2", "Zero-Day & Edge Device Exploitation", 4, 5, 20, 3, 2, 6, (3.76, 5.18)),
+        ("T3", "Cloud Identity, Session & NHI Abuse", 5, 4, 20, 3, 2, 6, (5.0, 4.08)),
+        ("T4", "Phishing, Social Eng. & BEC Fraud", 4, 5, 20, 3, 2, 6, (4.18, 4.95)),
+        ("T5", "AI-Powered Attacks & LLM Threats", 4, 4, 16, 2, 3, 6, (3.76, 4.20)),
+        ("T6", "Software Supply Chain & CI/CD Poisoning", 4, 4, 16, 3, 2, 6, (4.18, 3.94)),
+        ("T7", "Nation-State APT & OT/ICS Disruption", 5, 3, 15, 3, 2, 6, (5.0, 3.08)),
+        ("T8", "Post-Quantum HNDL Cryptographic Risk", 4, 3, 12, 3, 1, 3, (4.0, 3.08)),
     ]
 
     for tid, _, imp, lik, inh, rimp, rlik, rscore, (px, py) in threats:
-        ax1.scatter(px, py, s=430, color=NAVY, edgecolor=WHITE, linewidth=1.6, zorder=5)
-        ax1.text(px, py, tid, color=WHITE, fontsize=9.2, fontweight="bold", ha="center", va="center", zorder=6)
+        ax1.scatter(px, py, s=390, color=NAVY, edgecolor=WHITE, linewidth=1.5, zorder=5)
+        ax1.text(px, py, tid, color=WHITE, fontsize=8.8, fontweight="bold", ha="center", va="center", zorder=6)
 
-    # Legend for matrix zones at top
+    # Legend for matrix zones
     zone_patches = [
         mpatches.Patch(facecolor="#DCFCE7", edgecolor="#94A3B8", label="Low (1–5)"),
         mpatches.Patch(facecolor="#FEF9C3", edgecolor="#94A3B8", label="Medium (6–11)"),
@@ -290,46 +291,46 @@ def fig3_threat_risk_matrix():
     ax1.set_yticklabels(["1 Rare", "2 Unlikely", "3 Possible", "4 Likely", "5 Almost\nCertain"], fontsize=8.8, fontweight="bold")
     ax1.set_xlabel("Potential Business & Operational Impact", fontsize=9.8, fontweight="bold", color=NAVY, labelpad=8)
     ax1.set_ylabel("Annualized Threat Likelihood", fontsize=9.8, fontweight="bold", color=NAVY, labelpad=6)
-    ax1.set_title("A. Inherent Risk Heatmap (Before Strategic Controls)", fontsize=11.3, fontweight="bold", color=NAVY, loc="left", pad=12)
+    ax1.set_title("A. Inherent Risk Heatmap (Baseline Exposure)", fontsize=11.2, fontweight="bold", color=NAVY, loc="left", pad=12)
 
-    # Panel B: Inherent vs. Residual Risk Score Comparison
+    # Panel B: Inherent vs. Projected Residual Risk Estimate
     labels = [f"{t[0]}: {t[1]}" for t in threats]
     inherent = [t[4] for t in threats]
     residual = [t[7] for t in threats]
     y = np.arange(len(threats))[::-1]
 
     ax2.barh(y + 0.17, inherent, height=0.33, color=CRIMSON, alpha=0.88, edgecolor=NAVY, linewidth=0.5, label="Inherent Risk (L × I)")
-    ax2.barh(y - 0.17, residual, height=0.33, color=TEAL, edgecolor=NAVY, linewidth=0.5, label="Residual Risk (Post-Plan)")
+    ax2.barh(y - 0.17, residual, height=0.33, color=TEAL, edgecolor=NAVY, linewidth=0.5, label="Projected Residual Risk (Est.)")
 
     for yi, inh, res in zip(y, inherent, residual):
         pct_drop = int((inh - res) / inh * 100 + 0.5)
-        ax2.text(inh + 0.4, yi + 0.17, f"{inh}", va="center", ha="left", fontsize=8.8, fontweight="bold", color=CRIMSON)
-        ax2.text(res + 0.4, yi - 0.17, f"{res}  (-{pct_drop}%)", va="center", ha="left", fontsize=8.8, fontweight="bold", color=TEAL)
+        ax2.text(inh + 0.4, yi + 0.17, f"{inh}", va="center", ha="left", fontsize=8.6, fontweight="bold", color=CRIMSON)
+        ax2.text(res + 0.4, yi - 0.17, f"{res}  (-{pct_drop}% est.)", va="center", ha="left", fontsize=8.5, fontweight="bold", color=TEAL)
 
     ax2.axvline(17, color=CRIMSON, linestyle=":", linewidth=1.0, alpha=0.7)
-    ax2.text(17.2, 6.45, "Critical Threshold (17)", fontsize=8, color=CRIMSON, fontweight="bold")
+    ax2.text(17.2, 7.45, "Critical Threshold (17)", fontsize=8, color=CRIMSON, fontweight="bold")
     ax2.axvline(12, color=ORANGE, linestyle=":", linewidth=1.0, alpha=0.7)
-    ax2.text(12.2, 6.45, "High (12)", fontsize=8, color=ORANGE, fontweight="bold")
+    ax2.text(12.2, 7.45, "High (12)", fontsize=8, color=ORANGE, fontweight="bold")
 
     ax2.set_yticks(y)
-    ax2.set_yticklabels(labels, fontsize=8.8, fontweight="bold", color=DARK_SLATE)
-    ax2.set_xlim(0, 29.5)
-    ax2.set_ylim(-0.6, 6.8)
+    ax2.set_yticklabels(labels, fontsize=8.5, fontweight="bold", color=DARK_SLATE)
+    ax2.set_xlim(0, 30.0)
+    ax2.set_ylim(-0.6, 7.8)
     ax2.set_xlabel("Composite Risk Score (Scale 1–25)", fontsize=9.8, fontweight="bold", color=NAVY, labelpad=8)
-    ax2.set_title("B. Inherent vs. Target Residual Risk Reduction", fontsize=11.3, fontweight="bold", color=NAVY, loc="left", pad=12)
+    ax2.set_title("B. Inherent vs. Projected Residual Risk (Analyst Estimate)", fontsize=11.2, fontweight="bold", color=NAVY, loc="left", pad=12)
     ax2.xaxis.grid(True, linestyle="--", alpha=0.45, color=BORDER)
     ax2.set_axisbelow(True)
-    ax2.legend(loc="lower right", frameon=True, facecolor=BG_LIGHT, edgecolor=BORDER, fontsize=9)
+    ax2.legend(loc="lower right", frameon=True, facecolor=BG_LIGHT, edgecolor=BORDER, fontsize=8.8)
     style_axes(ax2)
 
     fig.suptitle(
-        "Quantitative Cyber Risk Assessment: 5×5 Matrix & Strategic Control Impact",
-        fontsize=13.5, fontweight="bold", color=NAVY, y=0.98
+        "Quantitative Cyber Risk Assessment: 5×5 Matrix & Projected Control Impact (T1–T8)",
+        fontsize=13.3, fontweight="bold", color=NAVY, y=0.98
     )
     fig.text(
         0.5, 0.015,
-        "Methodology aligned with NIST SP 800-30 Rev. 1 (Likelihood × Impact 1–25 scale) and CISA KEV / CVSS v4.0 exposure telemetry.",
-        ha="center", fontsize=8.5, color=MUTED, style="italic"
+        "Methodology adapted from NIST SP 800-30 Rev. 1 (2012). Residual scores represent projected analyst estimates assuming full 12-month plan adherence.",
+        ha="center", fontsize=8.4, color=MUTED, style="italic"
     )
     plt.tight_layout(rect=[0.0, 0.04, 1.0, 0.93])
     fig.savefig(OUT_DIR / "fig3_threat_risk_matrix.png", dpi=300)
@@ -347,7 +348,7 @@ def fig4_nist_csf_defense_architecture():
     # Title banner
     ax.text(50, 96.5, "Integrated Strategic Cyber Defense Architecture (NIST CSF 2.0 & CISA ZTMM 2.0)",
             ha="center", va="center", fontsize=13.5, fontweight="bold", color=NAVY)
-    ax.text(50, 92.8, "Mapping Core Security Functions to Zero Trust Pillars, Threat Mitigations (T1–T7), and Operational SLAs",
+    ax.text(50, 92.8, "Mapping Core Security Functions to Zero Trust Pillars, Threat Mitigations (T1–T8), and Operational SLAs",
             ha="center", va="center", fontsize=9.8, color=SLATE)
 
     # Top Cross-Cutting Bar: GOVERN (GV)
@@ -376,10 +377,10 @@ def fig4_nist_csf_defense_architecture():
                 "Continuous Attack Surface\nManagement (EASM)",
                 "Non-Human Identity (NHI)\n& OAuth App Inventory",
                 "CI/CD & SBOM Dependency\nGraph Mapping",
-                "OT/ICS & Shadow AI\nAsset Discovery",
-                "EPSS + CISA KEV\nRisk Prioritization",
+                "OT/ICS, BEC Vendor Loop\n& Shadow AI Discovery",
+                "BOD 26-04 4-Factor KEV\nRisk Prioritization",
             ],
-            "target": "Addresses: T2, T3, T5, T7",
+            "target": "Addresses: T2, T3, T4, T6, T8",
         },
         {
             "title": "PROTECT (PR)",
@@ -387,13 +388,13 @@ def fig4_nist_csf_defense_architecture():
             "color": TEAL,
             "bg": "#F0FDFA",
             "items": [
-                "Phishing-Resistant MFA\n(FIDO2 / WebAuthn)",
-                "72-Hr KEV Edge Patching\n& EoL Hardware Retirement",
+                "Phishing-Resistant MFA\n(FIDO2) & DMARC/BIMI",
+                "BOD 26-04 Tier 1/2 (72h)\n& BOD 26-02 EoS Retirement",
                 "Microsegmentation (ZTNA)\n& IT/OT Air-Gap/DMZ",
                 "Signed Builds (SLSA) &\nAI Input/Output Guardrails",
                 "Hybrid PQC (FIPS 203/204)\nfor High-Sensitivity Data",
             ],
-            "target": "Addresses: T1, T2, T3, T4, T5, T7",
+            "target": "Addresses: T1–T8 (All)",
         },
         {
             "title": "DETECT (DE)",
@@ -403,11 +404,11 @@ def fig4_nist_csf_defense_architecture():
             "items": [
                 "Identity Threat Detection\n& Response (ITDR / CAE)",
                 "Network Detection (NDR)\non Core Edge & Routers",
-                "EDR + Behavioral LotL\nTelemetry (MITRE ATT&CK)",
+                "Behavioral Anti-Phishing &\nEDR LotL Telemetry",
                 "CI/CD Runtime & Package\nInstall Anomaly Alerts",
                 "LLM Prompt Injection &\nAgent Behavior Auditing",
             ],
-            "target": "Addresses: T1, T2, T3, T4, T6",
+            "target": "Addresses: T1–T7",
         },
         {
             "title": "RESPOND (RS)",
@@ -418,10 +419,10 @@ def fig4_nist_csf_defense_architecture():
                 "1-10-60 SLA (Detect 1m,\nTriage 10m, Isolate 60m)",
                 "Automated SOAR Session\n& OAuth Token Revocation",
                 "Host & Segment Quarantine\nto Beat 29m Breakout",
-                "AI/Deepfake Fraud Out-of-\nBand Payment Verification",
-                "Forensic Memory Capture\nfor Edge Appliances",
+                "Out-of-Band Callback\nfor Wire / BEC Verification",
+                "BOD 26-04 Tier-1 Forensic\nTriage & Memory Capture",
             ],
-            "target": "Addresses: T1, T2, T3, T4, T6",
+            "target": "Addresses: T1–T7",
         },
         {
             "title": "RECOVER (RC)",
@@ -431,11 +432,11 @@ def fig4_nist_csf_defense_architecture():
             "items": [
                 "Immutable, Air-Gapped\n3-2-1-1-0 Backups",
                 "Golden-Image & Clean-\nRoom AD Reconstruction",
-                "Quarterly Ransomware &\nSupply-Chain Tabletop Drills",
+                "Quarterly Ransomware &\nBEC Fraud Tabletop Drills",
                 "Verified Recovery Time\nObjectives (RTO < 4 hrs)",
                 "Post-Incident Lessons &\nControl Tuning Loop",
             ],
-            "target": "Addresses: T1, T5, T6",
+            "target": "Addresses: T1, T4, T6, T7",
         },
     ]
 
@@ -510,12 +511,12 @@ def fig5_strategic_roadmap():
 
     # Tasks: (label, start_month, duration_months, phase_color, priority)
     tasks = [
-        ("1. Edge KEV Triage, EoL Audit & 72h Patch SLA", 0.0, 1.0, CRIMSON, "P0"),
+        ("1. BOD 26-04 Tiered KEV & 26-02 EoS Edge Audit", 0.0, 1.0, CRIMSON, "P0"),
         ("2. Immutable Air-Gapped Backups & IR Tabletop", 0.0, 1.0, CRIMSON, "P0"),
-        ("3. Revoke Stale OAuth/NHI & Shadow-AI Policy", 0.2, 1.0, CRIMSON, "P0"),
+        ("3. DMARC/BEC Verification & Shadow-AI/OAuth Purge", 0.2, 1.0, CRIMSON, "P0"),
         ("4. FIDO2 / Passkey Phishing-Resistant MFA Rollout", 1.0, 2.0, ORANGE, "P1"),
         ("5. ITDR & Continuous Access Evaluation (CAE)", 1.2, 2.0, ORANGE, "P1"),
-        ("6. NDR Deployment on Edge/Core & SOAR Playbooks", 1.5, 2.5, ORANGE, "P1"),
+        ("6. NDR on Edge/Core & SOAR 1-10-60 Playbooks", 1.5, 2.5, ORANGE, "P1"),
         ("7. CI/CD Hardening, SLSA Signing & SBOM Gates", 3.0, 3.0, BLUE, "P1"),
         ("8. Zero Trust Microsegmentation & IT/OT DMZ", 3.2, 3.2, BLUE, "P1"),
         ("9. AI Guardrails & OWASP LLM/ATLAS Red-Teaming", 3.5, 3.0, BLUE, "P2"),
@@ -554,37 +555,37 @@ def fig5_strategic_roadmap():
                   fontsize=11.3, fontweight="bold", color=NAVY, loc="left", pad=14)
     style_axes(ax1)
 
-    # Bottom Panel: Projected Enterprise Composite Risk Index Reduction (Sum of 7 threat scores: 124 -> 39, normalized 100 -> 31)
+    # Bottom Panel: Projected Enterprise Composite Risk Index Reduction Estimate (144 -> 45 across T1-T8, normalized 100 -> 31)
     months = np.array([0, 1, 3, 6, 9, 12])
     risk_index = np.array([100, 74, 54, 40, 35, 31])
     ax2.plot(months, risk_index, marker="o", linewidth=2.8, markersize=7.5, color=TEAL, markerfacecolor=NAVY, markeredgecolor=WHITE)
     ax2.fill_between(months, risk_index, 0, color=TEAL_LIGHT, alpha=0.35)
     for m, r in zip(months, risk_index):
-        lbl = f"{r} (Baseline)" if m == 0 else f"{r} (-{100-r}%)"
+        lbl = f"{r} (Baseline)" if m == 0 else f"{r} (-{100-r}% est.)"
         ha_align = "left" if m == 0 else ("right" if m == 12 else "center")
         x_pos = m + 0.12 if m == 0 else (m - 0.08 if m == 12 else m)
-        y_off = 5.5 if m in (0, 1) else 5.0
-        ax2.text(x_pos, r + y_off, lbl, ha=ha_align, va="bottom", fontsize=8.8, fontweight="bold", color=NAVY)
+        y_off = 9.0 if m == 1 else 5.5
+        ax2.text(x_pos, r + y_off, lbl, ha=ha_align, va="bottom", fontsize=8.6, fontweight="bold", color=NAVY)
 
     ax2.set_xlim(0, 12)
     ax2.set_ylim(0, 122)
     ax2.set_xticks(range(0, 13))
     ax2.set_xticklabels([f"Month {m}" for m in range(0, 13)], fontsize=8.6, color=DARK_SLATE)
-    ax2.set_ylabel("Residual Risk\nIndex (Base 100)", fontsize=9.0, fontweight="bold", color=DARK_SLATE)
-    ax2.set_title("B. Projected Cumulative Enterprise Risk Exposure Reduction (-69% Over 12 Months)",
-                  fontsize=11.0, fontweight="bold", color=NAVY, loc="left", pad=8)
+    ax2.set_ylabel("Projected Risk\nIndex (Base 100)", fontsize=9.0, fontweight="bold", color=DARK_SLATE)
+    ax2.set_title("B. Projected Cumulative Risk Exposure Reduction Estimate (-68.8% Est. Over 12 Months)",
+                  fontsize=10.8, fontweight="bold", color=NAVY, loc="left", pad=8)
     ax2.yaxis.grid(True, linestyle="--", alpha=0.45, color=BORDER)
     ax2.set_axisbelow(True)
     style_axes(ax2)
 
     fig.suptitle(
-        "Strategic Implementation Roadmap & Quantitative Risk Reduction Trajectory",
+        "Strategic Implementation Roadmap & Projected Risk Reduction Estimate",
         fontsize=13.5, fontweight="bold", color=NAVY, y=0.98
     )
     fig.text(
         0.5, 0.012,
-        "Risk index derived from aggregate Inherent Risk (124/175 across T1–T7) dropping to target Residual Risk (39/175, -68.5%) upon milestone completion.",
-        ha="center", fontsize=8.5, color=MUTED, style="italic"
+        "Projected analyst estimate: aggregate Inherent Risk (144/200 across T1–T8) modeled to drop to Residual Risk (45/200, -68.8% est.) upon full execution.",
+        ha="center", fontsize=8.4, color=MUTED, style="italic"
     )
     plt.subplots_adjust(left=0.29, right=0.97, top=0.89, bottom=0.09)
     fig.savefig(OUT_DIR / "fig5_strategic_roadmap_gantt.png", dpi=300)
